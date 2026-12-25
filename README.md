@@ -119,6 +119,41 @@ Evaluate the stub system (smoke test, no dependencies):
 python -m rag_eval run --dataset data/golden.json --system stub --out results/
 ```
 
+### Example output (stub smoke test)
+
+Run on 2026-12-25 with the exact command below, writing reports to a
+temporary directory so the committed `results/` reports stay untouched:
+
+```bash
+PYTHONPATH=src python3 -m rag_eval run --dataset data/golden.json --system stub --out /tmp/rag-eval-stub-results
+```
+
+Printed summary:
+
+```text
+System               stub
+Questions            36
+Recall@5             0.167
+MRR                  0.117
+nDCG@5               0.130
+Hit rate@5           0.167
+Answer token F1      0.000
+Answer exact match   0.000
+Answer ROUGE-L       0.000
+Citation accuracy    n/a
+Citation coverage    0.000
+Abstention accuracy  0.167
+
+JSON report: /tmp/rag-eval-stub-results/report.json
+Markdown report: /tmp/rag-eval-stub-results/report.md
+```
+
+This is stub smoke-test output only. The stub answers "I don't know."
+to every question, cites nothing, and always returns retrieved chunk
+ids 0, 1 and 2, so these numbers only prove that the pipeline runs
+end to end. They are not document-qa-rag results; those are in the
+Results section below.
+
 Evaluate a live HTTP RAG service:
 
 ```bash

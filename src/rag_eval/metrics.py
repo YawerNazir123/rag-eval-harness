@@ -50,17 +50,19 @@ def ndcg_at_k(retrieved: list[int], relevant: list[int] | set[int], k: int) -> f
 
     DCG sums 1 / log2(rank + 1) over relevant ids in the top ``k``;
     IDCG is the DCG of the ideal ranking. Returns 0.0 when there are
-    no relevant ids.
+    no relevant ids. A relevant id retrieved more than once counts
+    only at its first rank, so the score never exceeds 1.0.
     """
     relevant_set = set(relevant)
     if not relevant_set:
         return 0.0
     top_k = retrieved[:k]
-    dcg = sum(
-        1.0 / math.log2(rank + 1)
-        for rank, chunk_id in enumerate(top_k, start=1)
-        if chunk_id in relevant_set
-    )
+    seen: set[int] = set()
+    dcg = 0.0
+    for rank, chunk_id in enumerate(top_k, start=1):
+        if chunk_id in relevant_set and chunk_id not in seen:
+            seen.add(chunk_id)
+            dcg += 1.0 / math.log2(rank + 1)
     ideal_hits = min(len(relevant_set), k)
     idcg = sum(1.0 / math.log2(rank + 1) for rank in range(1, ideal_hits + 1))
     return dcg / idcg if idcg > 0 else 0.0
